@@ -58,6 +58,8 @@ export function useAuth() {
         title: "Login Successful",
         description: data.message,
       });
+      // Force a page reload to trigger the authenticated state
+      window.location.href = "/";
     },
     onError: (error: Error) => {
       toast({
@@ -76,8 +78,12 @@ export function useAuth() {
     onSuccess: (data) => {
       toast({
         title: "Registration Successful",
-        description: data.message,
+        description: data.message + " Please sign in with your new account.",
       });
+      // Redirect to login page after successful registration
+      setTimeout(() => {
+        window.location.href = "/";
+      }, 2000);
     },
     onError: (error: Error) => {
       toast({

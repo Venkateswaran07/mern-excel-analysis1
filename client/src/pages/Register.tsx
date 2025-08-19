@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { insertUserSchema, type InsertUser } from "@shared/schema";
@@ -13,6 +13,7 @@ import { Link } from "wouter";
 
 export default function Register() {
   const { register, isRegisterLoading } = useAuth();
+  const [showSuccess, setShowSuccess] = useState(false);
 
   const form = useForm({
     resolver: zodResolver(insertUserSchema.omit({ id: true, createdAt: true, updatedAt: true, isActive: true, isApproved: true })),
@@ -26,7 +27,11 @@ export default function Register() {
   });
 
   const onSubmit = (data: any) => {
-    register(data);
+    register(data, {
+      onSuccess: () => {
+        setShowSuccess(true);
+      }
+    });
   };
 
   return (
