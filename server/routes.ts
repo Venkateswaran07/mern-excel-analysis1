@@ -165,7 +165,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         res.status(201).json({ file, message: "File uploaded successfully" });
       } catch (parseError) {
         // Delete uploaded file if parsing fails
-        const fs = await import('fs');
+        const fs = require('fs');
         if (fs.existsSync(req.file.path)) {
           fs.unlinkSync(req.file.path);
         }

@@ -41,8 +41,8 @@ export const excelFiles = pgTable("excel_files", {
   uploadedBy: varchar("uploaded_by").notNull(),
   approvedBy: varchar("approved_by"),
   filePath: varchar("file_path").notNull(),
-  columnHeaders: jsonb("column_headers").$type<string[]>(),
-  metadata: jsonb("metadata").$type<Record<string, any>>(),
+  columnHeaders: jsonb("column_headers"),
+  metadata: jsonb("metadata"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -56,8 +56,8 @@ export const charts = pgTable("charts", {
   createdBy: varchar("created_by").notNull(),
   xAxis: varchar("x_axis").notNull(),
   yAxis: varchar("y_axis").notNull(),
-  chartData: jsonb("chart_data").$type<any>(),
-  chartConfig: jsonb("chart_config").$type<Record<string, any>>(),
+  chartData: jsonb("chart_data"),
+  chartConfig: jsonb("chart_config"),
   createdAt: timestamp("created_at").defaultNow(),
 });
 

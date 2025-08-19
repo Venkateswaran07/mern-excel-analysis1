@@ -1,7 +1,7 @@
 import multer from 'multer';
 import path from 'path';
 import fs from 'fs';
-import * as XLSX from 'xlsx';
+import XLSX from 'xlsx';
 import { v4 as uuidv4 } from 'uuid';
 
 // Configure multer for file uploads
