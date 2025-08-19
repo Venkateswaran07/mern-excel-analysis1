@@ -10,6 +10,8 @@ import Dashboard from "@/pages/Dashboard";
 import FileUpload from "@/pages/FileUpload";
 import Analytics from "@/pages/Analytics";
 import SuperAdminPanel from "@/pages/SuperAdminPanel";
+import UploadHistory from "@/pages/UploadHistory";
+import Profile from "@/pages/Profile";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -36,6 +38,8 @@ function Router() {
           <Route path="/" component={Dashboard} />
           <Route path="/upload" component={FileUpload} />
           <Route path="/analytics" component={Analytics} />
+          <Route path="/history" component={UploadHistory} />
+          <Route path="/profile" component={Profile} />
           {user?.role === 'superadmin' && (
             <Route path="/admin" component={SuperAdminPanel} />
           )}
