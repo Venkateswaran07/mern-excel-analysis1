@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { useToast } from "@/hooks/use-toast";
-import { apiRequest } from "@/lib/api";
+import { apiRequest } from "@/lib/queryClient";
 import { 
   CloudUploadIcon, 
   FileSpreadsheetIcon, 
@@ -219,7 +219,7 @@ export default function FileUpload() {
               <CardTitle>Recent Uploads</CardTitle>
             </CardHeader>
             <CardContent>
-              {recentFiles && recentFiles.length > 0 ? (
+              {recentFiles && Array.isArray(recentFiles) && recentFiles.length > 0 ? (
                 <div className="divide-y divide-gray-200">
                   {recentFiles.map((file: any) => (
                     <div key={file.id} className="py-6 hover:bg-gray-50 transition-colors">

@@ -74,7 +74,7 @@ export class DatabaseStorage implements IStorage {
 
   // File operations
   async createFile(insertFile: InsertExcelFile): Promise<ExcelFile> {
-    const [file] = await db.insert(excelFiles).values([insertFile]).returning();
+    const [file] = await db.insert(excelFiles).values(insertFile).returning();
     return file;
   }
 
