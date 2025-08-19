@@ -14,6 +14,7 @@ import {
 } from "./middleware/auth";
 import { upload, parseExcelFile, getFileInfo, deleteFile } from "./services/fileService";
 import { generateChartData, getChartTypes } from "./services/chartService";
+import { notificationService } from "./services/notificationService";
 import { loginSchema, insertUserSchema } from "@shared/schema";
 import { z } from "zod";
 
@@ -121,6 +122,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { id } = req.params;
       const user = await storage.updateUser(id, { isApproved: true });
       const { password: _, ...userWithoutPassword } = user;
+      
+      // Send notification to approved admin
+      notificationService.notifyAdminApproved(
+        user.id,
+        user.email,
+        req.user!.id
+      );
+      
       res.json({ user: userWithoutPassword, message: "User approved successfully" });
     } catch (error) {
       res.status(500).json({ message: "Failed to approve user" });
@@ -161,6 +170,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
             columnCount: excelData.headers.length,
           },
         });
+
+        // Send notification to super admins about new file upload
+        notificationService.notifyFileUploaded(
+          req.user!.id,
+          fileInfo.originalName,
+          file.id
+        );
 
         res.status(201).json({ file, message: "File uploaded successfully" });
       } catch (parseError) {
@@ -206,6 +222,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { id } = req.params;
       const file = await storage.updateFileStatus(id, 'approved', req.user!.id);
+      
+      // Send notification to file uploader
+      notificationService.notifyFileApproved(
+        file.uploadedBy,
+        file.originalName,
+        file.id,
+        req.user!.id
+      );
+      
       res.json({ file, message: "File approved successfully" });
     } catch (error) {
       res.status(500).json({ message: "Failed to approve file" });
@@ -216,6 +241,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { id } = req.params;
       const file = await storage.updateFileStatus(id, 'rejected', req.user!.id);
+      
+      // Send notification to file uploader
+      notificationService.notifyFileRejected(
+        file.uploadedBy,
+        file.originalName,
+        file.id,
+        req.user!.id
+      );
+      
       res.json({ file, message: "File rejected successfully" });
     } catch (error) {
       res.status(500).json({ message: "Failed to reject file" });
@@ -323,5 +357,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   const httpServer = createServer(app);
+  
+  // Initialize WebSocket notification service
+  notificationService.initialize(httpServer);
+  
   return httpServer;
 }

@@ -2,6 +2,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { BellIcon } from "lucide-react";
+import NotificationCenter from "@/components/NotificationCenter";
 
 interface HeaderProps {
   title: string;
@@ -31,10 +32,7 @@ export default function Header({ title, subtitle }: HeaderProps) {
           )}
         </div>
         <div className="flex items-center space-x-4">
-          <Button variant="ghost" size="icon" className="relative">
-            <BellIcon className="h-5 w-5" />
-            <span className="absolute top-0 right-0 w-2 h-2 bg-red-500 rounded-full"></span>
-          </Button>
+          <NotificationCenter />
           <div className="flex items-center">
             <Avatar className="h-8 w-8">
               <AvatarFallback className="bg-primary text-white text-sm">
