@@ -48,29 +48,59 @@ export interface ExcelData {
 
 export const parseExcelFile = (filePath: string): ExcelData => {
   try {
-    const workbook = XLSX.readFile(filePath);
+    console.log('Attempting to parse Excel file:', filePath);
+    
+    // Check if file exists
+    if (!fs.existsSync(filePath)) {
+      throw new Error('File does not exist');
+    }
+    
+    // Read the file as buffer first to check if it's valid
+    const buffer = fs.readFileSync(filePath);
+    console.log('File size:', buffer.length, 'bytes');
+    
+    const workbook = XLSX.read(buffer, { type: 'buffer' });
     const sheetNames = workbook.SheetNames;
+    
+    if (!sheetNames || sheetNames.length === 0) {
+      throw new Error('No sheets found in Excel file');
+    }
+    
+    console.log('Sheet names:', sheetNames);
     
     // Use the first sheet by default
     const firstSheetName = sheetNames[0];
     const worksheet = workbook.Sheets[firstSheetName];
     
+    if (!worksheet) {
+      throw new Error('Could not access worksheet');
+    }
+    
     // Convert to JSON with header option
     const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1 });
     
     if (jsonData.length === 0) {
-      throw new Error('Excel file is empty');
+      throw new Error('Excel file contains no data');
     }
+    
+    console.log('Parsed rows:', jsonData.length);
     
     const headers = (jsonData[0] as any[]).map(header => String(header || ''));
     const data = jsonData.slice(1) as any[][];
     
+    const filteredHeaders = headers.filter(h => h && h.toString().trim() !== '');
+    const filteredData = data.filter(row => row.some(cell => cell !== undefined && cell !== null && cell !== ''));
+    
+    console.log('Headers:', filteredHeaders);
+    console.log('Data rows:', filteredData.length);
+    
     return {
-      headers: headers.filter(h => h && h.toString().trim() !== ''),
-      data: data.filter(row => row.some(cell => cell !== undefined && cell !== null && cell !== '')),
+      headers: filteredHeaders,
+      data: filteredData,
       sheetNames,
     };
   } catch (error) {
+    console.error('Excel parsing error:', error);
     throw new Error(`Failed to parse Excel file: ${error instanceof Error ? error.message : 'Unknown error'}`);
   }
 };
