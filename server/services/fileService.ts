@@ -62,7 +62,7 @@ export const parseExcelFile = (filePath: string): ExcelData => {
       throw new Error('Excel file is empty');
     }
     
-    const headers = jsonData[0] as string[];
+    const headers = (jsonData[0] as any[]).map(header => String(header || ''));
     const data = jsonData.slice(1) as any[][];
     
     return {
