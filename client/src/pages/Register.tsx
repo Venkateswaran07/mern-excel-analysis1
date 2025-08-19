@@ -8,43 +8,25 @@ import { Input } from "@/components/ui/input";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ChartLineIcon } from "lucide-react";
+import { ChartLineIcon, ArrowLeft } from "lucide-react";
 import { Link } from "wouter";
-
-const registerFormSchema = insertUserSchema.extend({
-  confirmPassword: insertUserSchema.shape.password,
-}).refine((data) => data.password === data.confirmPassword, {
-  message: "Passwords don't match",
-  path: ["confirmPassword"],
-});
-
-type RegisterForm = {
-  email: string;
-  password: string;
-  confirmPassword: string;
-  firstName?: string;
-  lastName?: string;
-  role: "user" | "admin" | "superadmin";
-};
 
 export default function Register() {
   const { register, isRegisterLoading } = useAuth();
 
-  const form = useForm<RegisterForm>({
-    resolver: zodResolver(registerFormSchema),
+  const form = useForm({
+    resolver: zodResolver(insertUserSchema.omit({ id: true, createdAt: true, updatedAt: true, isActive: true, isApproved: true })),
     defaultValues: {
       email: "",
       password: "",
-      confirmPassword: "",
       firstName: "",
       lastName: "",
-      role: "user",
+      role: "user" as const,
     },
   });
 
-  const onSubmit = (data: RegisterForm) => {
-    const { confirmPassword, ...registerData } = data;
-    register(registerData);
+  const onSubmit = (data: any) => {
+    register(data);
   };
 
   return (
@@ -56,14 +38,14 @@ export default function Register() {
             <ChartLineIcon className="text-primary text-2xl h-8 w-8" />
           </div>
           <h1 className="text-3xl font-bold text-white mb-2">ExcelFlow Analytics</h1>
-          <p className="text-indigo-100">Professional Data Analysis Platform</p>
+          <p className="text-indigo-100">Join our Professional Data Analysis Platform</p>
         </div>
 
         {/* Register Form Card */}
         <Card className="shadow-xl">
           <CardHeader>
             <CardTitle className="text-2xl">Create Account</CardTitle>
-            <CardDescription>Set up your new account to get started</CardDescription>
+            <CardDescription>Sign up to start analyzing your Excel data</CardDescription>
           </CardHeader>
           <CardContent>
             <Form {...form}>
@@ -76,13 +58,17 @@ export default function Register() {
                       <FormItem>
                         <FormLabel>First Name</FormLabel>
                         <FormControl>
-                          <Input placeholder="First name" {...field} />
+                          <Input 
+                            placeholder="John" 
+                            className="h-12"
+                            {...field} 
+                          />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
                     )}
                   />
-                  
+
                   <FormField
                     control={form.control}
                     name="lastName"
@@ -90,7 +76,11 @@ export default function Register() {
                       <FormItem>
                         <FormLabel>Last Name</FormLabel>
                         <FormControl>
-                          <Input placeholder="Last name" {...field} />
+                          <Input 
+                            placeholder="Doe" 
+                            className="h-12"
+                            {...field} 
+                          />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -107,7 +97,26 @@ export default function Register() {
                       <FormControl>
                         <Input 
                           type="email" 
-                          placeholder="Enter your email" 
+                          placeholder="john.doe@example.com" 
+                          className="h-12"
+                          {...field} 
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="password"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Password</FormLabel>
+                      <FormControl>
+                        <Input 
+                          type="password" 
+                          placeholder="Create a strong password" 
                           className="h-12"
                           {...field} 
                         />
@@ -130,49 +139,10 @@ export default function Register() {
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          <SelectItem value="user">User</SelectItem>
-                          <SelectItem value="admin">Admin</SelectItem>
-                          <SelectItem value="superadmin">Super Admin</SelectItem>
+                          <SelectItem value="user">User (Upload & Analyze Files)</SelectItem>
+                          <SelectItem value="admin">Admin (Requires Super Admin Approval)</SelectItem>
                         </SelectContent>
                       </Select>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                
-                <FormField
-                  control={form.control}
-                  name="password"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Password</FormLabel>
-                      <FormControl>
-                        <Input 
-                          type="password" 
-                          placeholder="Enter your password" 
-                          className="h-12"
-                          {...field} 
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name="confirmPassword"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Confirm Password</FormLabel>
-                      <FormControl>
-                        <Input 
-                          type="password" 
-                          placeholder="Confirm your password" 
-                          className="h-12"
-                          {...field} 
-                        />
-                      </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -180,7 +150,7 @@ export default function Register() {
 
                 <Button 
                   type="submit" 
-                  className="w-full h-12 bg-primary hover:bg-blue-700 transform hover:scale-105 transition-all duration-200"
+                  className="w-full h-12 text-lg font-semibold"
                   disabled={isRegisterLoading}
                 >
                   {isRegisterLoading ? "Creating Account..." : "Create Account"}
@@ -190,11 +160,18 @@ export default function Register() {
 
             <div className="mt-6 text-center">
               <p className="text-sm text-gray-600">
-                Already have an account? 
-                <Link href="/" className="text-primary font-medium ml-1 hover:underline">
-                  Sign In
+                Already have an account?{" "}
+                <Link href="/" className="text-primary hover:underline font-medium">
+                  Sign in here
                 </Link>
               </p>
+            </div>
+
+            <div className="mt-4">
+              <Link href="/" className="inline-flex items-center text-sm text-gray-600 hover:text-primary">
+                <ArrowLeft className="w-4 h-4 mr-1" />
+                Back to Login
+              </Link>
             </div>
           </CardContent>
         </Card>

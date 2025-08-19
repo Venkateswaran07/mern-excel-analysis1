@@ -9,6 +9,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ChartLineIcon } from "lucide-react";
+import { Link } from "wouter";
 
 export default function Login() {
   const [selectedRole, setSelectedRole] = useState<'user' | 'admin' | 'superadmin'>('user');
@@ -115,8 +116,10 @@ export default function Login() {
 
             <div className="mt-6 text-center">
               <p className="text-sm text-gray-600">
-                Need access? 
-                <span className="text-primary font-medium ml-1">Contact your administrator</span>
+                Don't have an account?{" "}
+                <Link href="/register" className="text-primary hover:underline font-medium">
+                  Sign up here
+                </Link>
               </p>
             </div>
           </CardContent>
