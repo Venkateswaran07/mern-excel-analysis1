@@ -12,7 +12,7 @@ import {
   comparePassword,
   type AuthRequest 
 } from "./middleware/auth";
-import { upload, parseExcelFile, getFileInfo } from "./services/fileService";
+import { upload, parseExcelFile, getFileInfo, deleteFile } from "./services/fileService";
 import { generateChartData, getChartTypes } from "./services/chartService";
 import { loginSchema, insertUserSchema } from "@shared/schema";
 import { z } from "zod";
@@ -165,10 +165,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         res.status(201).json({ file, message: "File uploaded successfully" });
       } catch (parseError) {
         // Delete uploaded file if parsing fails
-        const fs = require('fs');
-        if (fs.existsSync(req.file.path)) {
-          fs.unlinkSync(req.file.path);
-        }
+        deleteFile(req.file.path);
         throw parseError;
       }
     } catch (error) {
