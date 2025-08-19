@@ -1,4 +1,5 @@
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useState, useEffect } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/api";
 import { useToast } from "@/hooks/use-toast";
 import type { User } from "@shared/schema";
@@ -18,13 +19,32 @@ interface AuthResponse {
 export function useAuth() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const [user, setUser] = useState<User | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
 
-  const { data: user, isLoading } = useQuery<User>({
-    queryKey: ["/api/auth/me"],
-    retry: false,
-    staleTime: 5 * 60 * 1000, // 5 minutes
-    enabled: !!localStorage.getItem('token'), // Only fetch if token exists
-  });
+  // Initialize authentication state
+  useEffect(() => {
+    const initAuth = async () => {
+      const token = localStorage.getItem('token');
+      if (!token) {
+        setIsLoading(false);
+        return;
+      }
+
+      try {
+        const response = await apiRequest("GET", "/api/auth/me");
+        const userData = await response.json();
+        setUser(userData);
+      } catch (error) {
+        localStorage.removeItem('token');
+        setUser(null);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    initAuth();
+  }, []);
 
   const loginMutation = useMutation({
     mutationFn: async (data: LoginData): Promise<AuthResponse> => {
@@ -33,7 +53,7 @@ export function useAuth() {
     },
     onSuccess: (data) => {
       localStorage.setItem("token", data.token);
-      queryClient.setQueryData(["/api/auth/me"], data.user);
+      setUser(data.user);
       toast({
         title: "Login Successful",
         description: data.message,
@@ -70,6 +90,7 @@ export function useAuth() {
 
   const logout = () => {
     localStorage.removeItem("token");
+    setUser(null);
     queryClient.clear();
     window.location.href = "/";
   };
