@@ -77,15 +77,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Hash password
       const hashedPassword = await hashPassword(userData.password);
       
-      // For the first user, make them super admin
+      // Check for existing superadmin and ensure only one exists
       const allUsers = await storage.getAllUsers();
+      const existingSuperAdmin = allUsers.find(u => u.role === 'superadmin');
       const isFirstUser = allUsers.length === 0;
+      
+      // Prevent creating more than one superadmin
+      if (userData.role === 'superadmin' && existingSuperAdmin) {
+        return res.status(400).json({ message: "Only one super admin is allowed" });
+      }
       
       const newUser = await storage.createUser({
         ...userData,
         password: hashedPassword,
         role: isFirstUser ? 'superadmin' : userData.role || 'user',
-        isApproved: isFirstUser || userData.role === 'user', // Auto-approve users and first super admin
+        isApproved: userData.role === 'user' || isFirstUser, // Auto-approve users and first super admin
       });
 
       const { password: _, ...userWithoutPassword } = newUser;
@@ -200,61 +206,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/files/approved", requireAuthenticated, async (req: AuthRequest, res) => {
-    try {
-      const files = await storage.getApprovedFilesByUser(req.user!.id);
-      res.json(files);
-    } catch (error) {
-      res.status(500).json({ message: "Failed to fetch approved files" });
-    }
-  });
-
-  app.get("/api/files/pending", requireSuperAdmin, async (req: AuthRequest, res) => {
-    try {
-      const files = await storage.getFilesByStatus('pending');
-      res.json(files);
-    } catch (error) {
-      res.status(500).json({ message: "Failed to fetch pending files" });
-    }
-  });
-
-  app.patch("/api/files/:id/approve", requireSuperAdmin, async (req: AuthRequest, res) => {
-    try {
-      const { id } = req.params;
-      const file = await storage.updateFileStatus(id, 'approved', req.user!.id);
-      
-      // Send notification to file uploader
-      notificationService.notifyFileApproved(
-        file.uploadedBy,
-        file.originalName,
-        file.id,
-        req.user!.id
-      );
-      
-      res.json({ file, message: "File approved successfully" });
-    } catch (error) {
-      res.status(500).json({ message: "Failed to approve file" });
-    }
-  });
-
-  app.patch("/api/files/:id/reject", requireSuperAdmin, async (req: AuthRequest, res) => {
-    try {
-      const { id } = req.params;
-      const file = await storage.updateFileStatus(id, 'rejected', req.user!.id);
-      
-      // Send notification to file uploader
-      notificationService.notifyFileRejected(
-        file.uploadedBy,
-        file.originalName,
-        file.id,
-        req.user!.id
-      );
-      
-      res.json({ file, message: "File rejected successfully" });
-    } catch (error) {
-      res.status(500).json({ message: "Failed to reject file" });
-    }
-  });
 
   // Chart routes
   app.post("/api/charts", requireAuthenticated, async (req: AuthRequest, res) => {

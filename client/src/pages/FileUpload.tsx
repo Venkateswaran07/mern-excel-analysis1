@@ -244,17 +244,11 @@ export default function FileUpload() {
                           <Button variant="ghost" size="icon">
                             <EyeIcon className="h-4 w-4" />
                           </Button>
-                          {file.status === 'approved' ? (
-                            <Link href="/analytics">
-                              <Button variant="ghost" size="icon">
-                                <BarChart3Icon className="h-4 w-4" />
-                              </Button>
-                            </Link>
-                          ) : (
-                            <Button variant="ghost" size="icon" disabled>
-                              <BarChart3Icon className="h-4 w-4 text-gray-400" />
+                          <Link href="/analytics">
+                            <Button variant="ghost" size="icon">
+                              <BarChart3Icon className="h-4 w-4" />
                             </Button>
-                          )}
+                          </Link>
                         </div>
                       </div>
                     </div>

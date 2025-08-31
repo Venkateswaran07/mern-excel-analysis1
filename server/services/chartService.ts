@@ -31,9 +31,6 @@ export const generateChartData = async (
     throw new Error('File not found');
   }
 
-  if (file.status !== 'approved') {
-    throw new Error('File must be approved before creating charts');
-  }
 
   // Parse the Excel file
   const workbook = XLSX.readFile(file.filePath);

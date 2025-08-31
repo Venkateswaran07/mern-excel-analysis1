@@ -23,15 +23,15 @@ export default function Analytics() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  const { data: approvedFiles } = useQuery({
-    queryKey: ["/api/files/approved"],
+  const { data: allFiles = [] } = useQuery({
+    queryKey: ["/api/files"],
   });
 
-  const { data: chartTypes } = useQuery({
+  const { data: chartTypes = [] } = useQuery({
     queryKey: ["/api/charts/types"],
   });
 
-  const { data: recentCharts } = useQuery({
+  const { data: recentCharts = [] } = useQuery({
     queryKey: ["/api/charts"],
   });
 
@@ -57,7 +57,7 @@ export default function Analytics() {
     },
   });
 
-  const selectedFileData = approvedFiles?.find((file: any) => file.id === selectedFile);
+  const selectedFileData = allFiles?.find((file: any) => file.id === selectedFile);
 
   const handleGenerateChart = () => {
     if (!selectedFile || !selectedChartType || !selectedXAxis || !selectedYAxis) {
@@ -120,7 +120,7 @@ export default function Analytics() {
                       <SelectValue placeholder="Choose a file" />
                     </SelectTrigger>
                     <SelectContent>
-                      {approvedFiles?.map((file: any) => (
+                      {allFiles?.map((file: any) => (
                         <SelectItem key={file.id} value={file.id}>
                           {file.originalName}
                         </SelectItem>

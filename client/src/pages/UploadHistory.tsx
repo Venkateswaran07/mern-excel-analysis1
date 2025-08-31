@@ -31,8 +31,8 @@ export default function UploadHistory() {
     }
   };
 
-  const formatTimeAgo = (dateString: string) => {
-    const date = new Date(dateString);
+  const formatTimeAgo = (dateInput: string | Date) => {
+    const date = new Date(dateInput);
     const now = new Date();
     const diffInHours = Math.floor((now.getTime() - date.getTime()) / (1000 * 60 * 60));
     
@@ -130,13 +130,13 @@ export default function UploadHistory() {
                         <div className="mt-3 pt-3 border-t border-gray-100">
                           <div className="grid grid-cols-3 gap-4 text-sm text-gray-600">
                             <div>
-                              <span className="font-medium">Sheets:</span> {JSON.parse(file.metadata).sheetNames?.length || 0}
+                              <span className="font-medium">Sheets:</span> {file.metadata?.sheetNames?.length || 0}
                             </div>
                             <div>
-                              <span className="font-medium">Rows:</span> {JSON.parse(file.metadata).rowCount || 0}
+                              <span className="font-medium">Rows:</span> {file.metadata?.rowCount || 0}
                             </div>
                             <div>
-                              <span className="font-medium">Columns:</span> {JSON.parse(file.metadata).columnCount || 0}
+                              <span className="font-medium">Columns:</span> {file.metadata?.columnCount || 0}
                             </div>
                           </div>
                         </div>

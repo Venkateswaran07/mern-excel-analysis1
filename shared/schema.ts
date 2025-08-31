@@ -37,7 +37,7 @@ export const excelFiles = pgTable("excel_files", {
   originalName: varchar("original_name").notNull(),
   fileSize: integer("file_size").notNull(),
   mimeType: varchar("mime_type").notNull(),
-  status: fileStatusEnum("status").notNull().default("pending"),
+  status: fileStatusEnum("status").notNull().default("approved"),
   uploadedBy: varchar("uploaded_by").notNull(),
   approvedBy: varchar("approved_by"),
   filePath: varchar("file_path").notNull(),

@@ -23,65 +23,18 @@ import {
 } from "lucide-react";
 
 export default function SuperAdminPanel() {
-  const [selectedTab, setSelectedTab] = useState("approvals");
+  const [selectedTab, setSelectedTab] = useState("users");
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  const { data: adminStats } = useQuery({
+  const { data: adminStats = {} } = useQuery({
     queryKey: ["/api/admin/stats"],
   });
 
-  const { data: pendingFiles } = useQuery({
-    queryKey: ["/api/files/pending"],
-  });
-
-  const { data: allUsers } = useQuery({
+  const { data: allUsers = [] } = useQuery({
     queryKey: ["/api/users"],
   });
 
-  const approveMutation = useMutation({
-    mutationFn: async (fileId: string) => {
-      const response = await apiRequest("PATCH", `/api/files/${fileId}/approve`);
-      return response.json();
-    },
-    onSuccess: (data) => {
-      toast({
-        title: "File Approved",
-        description: data.message,
-      });
-      queryClient.invalidateQueries({ queryKey: ["/api/files/pending"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/admin/stats"] });
-    },
-    onError: (error: Error) => {
-      toast({
-        title: "Approval Failed",
-        description: error.message,
-        variant: "destructive",
-      });
-    },
-  });
-
-  const rejectMutation = useMutation({
-    mutationFn: async (fileId: string) => {
-      const response = await apiRequest("PATCH", `/api/files/${fileId}/reject`);
-      return response.json();
-    },
-    onSuccess: (data) => {
-      toast({
-        title: "File Rejected",
-        description: data.message,
-      });
-      queryClient.invalidateQueries({ queryKey: ["/api/files/pending"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/admin/stats"] });
-    },
-    onError: (error: Error) => {
-      toast({
-        title: "Rejection Failed",
-        description: error.message,
-        variant: "destructive",
-      });
-    },
-  });
 
   const approveUserMutation = useMutation({
     mutationFn: async (userId: string) => {
@@ -243,89 +196,13 @@ export default function SuperAdminPanel() {
           <Card>
             <Tabs value={selectedTab} onValueChange={setSelectedTab}>
               <CardHeader>
-                <TabsList className="grid w-full grid-cols-3">
-                  <TabsTrigger value="approvals">File Approvals</TabsTrigger>
+                <TabsList className="grid w-full grid-cols-2">
                   <TabsTrigger value="users">User Management</TabsTrigger>
                   <TabsTrigger value="system">System Settings</TabsTrigger>
                 </TabsList>
               </CardHeader>
 
               <CardContent>
-                {/* File Approvals Tab */}
-                <TabsContent value="approvals" className="space-y-4">
-                  <div className="flex justify-between items-center">
-                    <h3 className="text-lg font-semibold text-gray-900">Pending File Approvals</h3>
-                    <div className="flex space-x-3">
-                      <Button
-                        variant="outline"
-                        className="text-green-600 border-green-600 hover:bg-green-50"
-                      >
-                        <CheckCheckIcon className="mr-2 h-4 w-4" />
-                        Approve All
-                      </Button>
-                      <Button variant="outline">
-                        <RefreshCwIcon className="mr-2 h-4 w-4" />
-                        Refresh
-                      </Button>
-                    </div>
-                  </div>
-
-                  {pendingFiles && pendingFiles.length > 0 ? (
-                    <div className="space-y-4">
-                      {pendingFiles.map((file: any) => (
-                        <Card key={file.id} className="hover:shadow-md transition-shadow">
-                          <CardContent className="p-6">
-                            <div className="flex items-center justify-between">
-                              <div className="flex items-center">
-                                <div className="w-12 h-12 bg-yellow-100 rounded-lg flex items-center justify-center">
-                                  <FileSpreadsheetIcon className="text-yellow-600 h-6 w-6" />
-                                </div>
-                                <div className="ml-4">
-                                  <h4 className="text-lg font-medium text-gray-900">
-                                    {file.originalName}
-                                  </h4>
-                                  <div className="flex items-center mt-1 text-sm text-gray-500">
-                                    <span>Uploaded by User</span>
-                                    <span className="mx-2">•</span>
-                                    <span>{formatTimeAgo(file.createdAt)}</span>
-                                    <span className="mx-2">•</span>
-                                    <span>{formatFileSize(file.fileSize)}</span>
-                                  </div>
-                                </div>
-                              </div>
-                              <div className="flex items-center space-x-3">
-                                <Button variant="outline" size="sm">
-                                  <EyeIcon className="mr-2 h-4 w-4" />
-                                  Preview
-                                </Button>
-                                <Button 
-                                  size="sm"
-                                  className="bg-green-600 hover:bg-green-700"
-                                  onClick={() => approveMutation.mutate(file.id)}
-                                  disabled={approveMutation.isPending}
-                                >
-                                  <CheckIcon className="mr-2 h-4 w-4" />
-                                  Approve
-                                </Button>
-                                <Button 
-                                  size="sm"
-                                  variant="destructive"
-                                  onClick={() => rejectMutation.mutate(file.id)}
-                                  disabled={rejectMutation.isPending}
-                                >
-                                  <XIcon className="mr-2 h-4 w-4" />
-                                  Reject
-                                </Button>
-                              </div>
-                            </div>
-                          </CardContent>
-                        </Card>
-                      ))}
-                    </div>
-                  ) : (
-                    <p className="text-gray-500 text-center py-8">No pending approvals</p>
-                  )}
-                </TabsContent>
 
                 {/* User Management Tab */}
                 <TabsContent value="users" className="space-y-4">
