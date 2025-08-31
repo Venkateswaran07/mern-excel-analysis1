@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import jwt from 'jsonwebtoken';
-import { storage } from "./storage";
+import { storage } from "./storage-mongo";
 import { 
   authenticateToken, 
   requireSuperAdmin, 
@@ -15,8 +15,23 @@ import {
 import { upload, parseExcelFile, getFileInfo, deleteFile } from "./services/fileService";
 import { generateChartData, getChartTypes } from "./services/chartService";
 import { notificationService } from "./services/notificationService";
-import { loginSchema, insertUserSchema } from "@shared/schema";
 import { z } from "zod";
+
+const loginSchema = z.object({
+  email: z.string().email(),
+  password: z.string().min(6),
+  role: z.enum(['user', 'admin', 'superadmin']).optional()
+});
+
+const insertUserSchema = z.object({
+  email: z.string().email(),
+  password: z.string().min(6),
+  firstName: z.string().min(1),
+  lastName: z.string().min(1),
+  role: z.enum(['user', 'admin', 'superadmin']).default('user'),
+  isActive: z.boolean().default(true),
+  isApproved: z.boolean().default(false)
+});
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Auth routes
@@ -264,6 +279,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({ message: "Chart deleted successfully" });
     } catch (error) {
       res.status(500).json({ message: "Failed to delete chart" });
+    }
+  });
+
+  app.post("/api/charts/:id/download", requireAuthenticated, async (req: AuthRequest, res) => {
+    try {
+      const { id } = req.params;
+      const { format } = req.body;
+      
+      const chart = await storage.getChart(id);
+      if (!chart || chart.createdBy !== req.user!.id) {
+        return res.status(404).json({ message: "Chart not found" });
+      }
+
+      const { generateChartImage } = require("./services/chartDownloadService");
+      const imageBuffer = await generateChartImage(chart, format);
+      
+      const contentType = format === 'pdf' ? 'application/pdf' : 'image/png';
+      const extension = format === 'pdf' ? 'pdf' : 'png';
+      
+      res.setHeader('Content-Type', contentType);
+      res.setHeader('Content-Disposition', `attachment; filename="${chart.title}.${extension}"`);
+      res.send(imageBuffer);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to download chart" });
     }
   });
 

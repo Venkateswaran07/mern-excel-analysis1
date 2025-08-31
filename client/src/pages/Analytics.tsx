@@ -57,7 +57,7 @@ export default function Analytics() {
     },
   });
 
-  const selectedFileData = allFiles?.find((file: any) => file.id === selectedFile);
+  const selectedFileData = Array.isArray(allFiles) ? allFiles.find((file: any) => file.id === selectedFile) : null;
 
   const handleGenerateChart = () => {
     if (!selectedFile || !selectedChartType || !selectedXAxis || !selectedYAxis) {
@@ -87,14 +87,39 @@ export default function Analytics() {
     setGeneratedChart(null);
   };
 
+  const downloadChartMutation = useMutation({
+    mutationFn: async (format: 'png' | 'pdf') => {
+      if (!generatedChart) throw new Error('No chart to download');
+      
+      const response = await apiRequest("POST", `/api/charts/${generatedChart.id}/download`, { format });
+      return response.blob();
+    },
+    onSuccess: (blob, format) => {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${generatedChart.title}.${format}`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      
+      toast({
+        title: "Download Complete",
+        description: `Chart downloaded as ${format.toUpperCase()}`,
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Download Failed",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
   const exportChart = (format: 'png' | 'pdf') => {
-    if (!generatedChart) return;
-    
-    // This would typically implement actual chart export functionality
-    toast({
-      title: "Export Started",
-      description: `Exporting chart as ${format.toUpperCase()}...`,
-    });
+    downloadChartMutation.mutate(format);
   };
 
   return (
@@ -120,7 +145,7 @@ export default function Analytics() {
                       <SelectValue placeholder="Choose a file" />
                     </SelectTrigger>
                     <SelectContent>
-                      {allFiles?.map((file: any) => (
+                      {Array.isArray(allFiles) && allFiles.map((file: any) => (
                         <SelectItem key={file.id} value={file.id}>
                           {file.originalName}
                         </SelectItem>
@@ -137,7 +162,7 @@ export default function Analytics() {
                       <SelectValue placeholder="Select type" />
                     </SelectTrigger>
                     <SelectContent>
-                      {chartTypes?.map((type: any) => (
+                      {Array.isArray(chartTypes) && chartTypes.map((type: any) => (
                         <SelectItem key={type.value} value={type.value}>
                           {type.label}
                         </SelectItem>
@@ -154,7 +179,7 @@ export default function Analytics() {
                       <SelectValue placeholder="Select X-axis" />
                     </SelectTrigger>
                     <SelectContent>
-                      {selectedFileData?.columnHeaders?.map((header: string, index: number) => (
+                      {Array.isArray(selectedFileData?.columnHeaders) && selectedFileData.columnHeaders.map((header: string, index: number) => (
                         <SelectItem key={index} value={header}>
                           {header}
                         </SelectItem>
@@ -171,7 +196,7 @@ export default function Analytics() {
                       <SelectValue placeholder="Select Y-axis" />
                     </SelectTrigger>
                     <SelectContent>
-                      {selectedFileData?.columnHeaders?.map((header: string, index: number) => (
+                      {Array.isArray(selectedFileData?.columnHeaders) && selectedFileData.columnHeaders.map((header: string, index: number) => (
                         <SelectItem key={index} value={header}>
                           {header}
                         </SelectItem>
@@ -269,7 +294,7 @@ export default function Analytics() {
               <CardTitle>Recent Charts</CardTitle>
             </CardHeader>
             <CardContent>
-              {recentCharts && recentCharts.length > 0 ? (
+              {Array.isArray(recentCharts) && recentCharts.length > 0 ? (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                   {recentCharts.map((chart: any) => (
                     <div 

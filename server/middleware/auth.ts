@@ -1,11 +1,11 @@
 import jwt from 'jsonwebtoken';
 import bcrypt from 'bcryptjs';
 import { Request, Response, NextFunction } from 'express';
-import { storage } from '../storage';
-import type { User } from '@shared/schema';
+import { storage } from '../storage-mongo';
+import type { IUser } from '../../shared/schema-mongo';
 
 export interface AuthRequest extends Request {
-  user?: User;
+  user?: IUser;
 }
 
 const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key';
