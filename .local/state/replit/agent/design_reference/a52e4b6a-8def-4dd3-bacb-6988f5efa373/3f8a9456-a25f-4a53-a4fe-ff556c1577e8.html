@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ExcelFlow Analytics - Data Analysis Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3B4EA0',
+                        secondary: '#6366F1',
+                        accent: '#10B981',
+                        warning: '#F59E0B',
+                        danger: '#EF4444'
+                    },
+                    fontFamily: {
+                        'inter': ['Inter', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="bg-gray-50 font-inter">
+    
+    <!-- @COMPONENT: NavigationHeader -->
+    <div id="app" class="min-h-screen">
+        
+        <!-- LOGIN PAGE -->
+        <!-- @COMPONENT: LoginPage -->
+        <div id="loginPage" class="min-h-screen bg-gradient-to-br from-primary via-secondary to-indigo-600 flex items-center justify-center p-4">
+            <div class="max-w-md w-full">
+                <!-- Logo and Branding -->
+                <div class="text-center mb-8">
+                    <div class="inline-flex items-center justify-center w-16 h-16 bg-white rounded-full mb-4">
+                        <i class="fas fa-chart-line text-primary text-2xl"></i>
+                    </div>
+                    <h1 class="text-3xl font-bold text-white mb-2">ExcelFlow Analytics</h1>
+                    <p class="text-indigo-100">Professional Data Analysis Platform</p>
+                </div>
+
+                <!-- Login Form Card -->
+                <div class="bg-white rounded-xl shadow-xl p-8">
+                    <div class="mb-6">
+                        <h2 class="text-2xl font-semibold text-gray-800 mb-2">Welcome Back</h2>
+                        <p class="text-gray-600">Sign in to your account to continue</p>
+                    </div>
+
+                    <!-- Role Selection Tabs -->
+                    <div class="flex mb-6 bg-gray-100 rounded-lg p-1">
+                        <button class="flex-1 py-2 px-4 rounded-md bg-primary text-white text-sm font-medium transition-all duration-200" data-role="user">
+                            User
+                        </button>
+                        <button class="flex-1 py-2 px-4 rounded-md text-gray-600 text-sm font-medium hover:bg-gray-200 transition-all duration-200" data-role="admin">
+                            Admin
+                        </button>
+                        <button class="flex-1 py-2 px-4 rounded-md text-gray-600 text-sm font-medium hover:bg-gray-200 transition-all duration-200" data-role="superadmin">
+                            Super Admin
+                        </button>
+                    </div>
+
+                    <form class="space-y-4" data-mock="true">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Email Address</label>
+                            <input type="email" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200" placeholder="Enter your email" data-mock="true">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Password</label>
+                            <input type="password" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200" placeholder="Enter your password" data-mock="true">
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <label class="flex items-center">
+                                <input type="checkbox" class="rounded border-gray-300 text-primary focus:ring-primary">
+                                <span class="ml-2 text-sm text-gray-600">Remember me</span>
+                            </label>
+                            <a href="#" class="text-sm text-primary hover:text-secondary">Forgot password?</a>
+                        </div>
+                        <button type="button" onclick="showDashboard()" class="w-full bg-primary hover:bg-blue-700 text-white py-3 px-4 rounded-lg font-medium transition-all duration-200 transform hover:scale-105">
+                            Sign In
+                        </button>
+                    </form>
+
+                    <div class="mt-6 text-center">
+                        <p class="text-sm text-gray-600">
+                            Need access? 
+                            <span class="text-primary font-medium">Contact your administrator</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: LoginPage -->
+
+        <!-- MAIN DASHBOARD -->
+        <!-- @COMPONENT: UserDashboard -->
+        <div id="dashboard" class="hidden">
+            <!-- Sidebar Navigation -->
+            <div class="flex h-screen bg-gray-50">
+                <aside class="w-64 bg-white shadow-lg">
+                    <div class="p-6">
+                        <div class="flex items-center">
+                            <div class="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
+                                <i class="fas fa-chart-line text-white"></i>
+                            </div>
+                            <div class="ml-3">
+                                <h2 class="text-xl font-bold text-gray-800">ExcelFlow</h2>
+                                <p class="text-xs text-gray-500">Analytics Platform</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <nav class="mt-8">
+                        <div class="px-4 space-y-1">
+                            <a href="#" class="bg-primary text-white group flex items-center px-4 py-3 text-sm font-medium rounded-lg">
+                                <i class="fas fa-tachometer-alt mr-3"></i>
+                                Dashboard
+                            </a>
+                            <a href="#" onclick="showFileUpload()" class="text-gray-600 hover:bg-gray-100 group flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-colors">
+                                <i class="fas fa-upload mr-3"></i>
+                                Upload Files
+                            </a>
+                            <a href="#" onclick="showAnalytics()" class="text-gray-600 hover:bg-gray-100 group flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-colors">
+                                <i class="fas fa-chart-bar mr-3"></i>
+                                Analytics
+                            </a>
+                            <a href="#" onclick="showHistory()" class="text-gray-600 hover:bg-gray-100 group flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-colors">
+                                <i class="fas fa-history mr-3"></i>
+                                Upload History
+                            </a>
+                            <a href="#" onclick="showProfile()" class="text-gray-600 hover:bg-gray-100 group flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-colors">
+                                <i class="fas fa-user mr-3"></i>
+                                Profile
+                            </a>
+                        </div>
+
+                        <div class="border-t border-gray-200 mt-8 pt-4">
+                            <div class="px-4 space-y-1">
+                                <a href="#" onclick="showSuperAdminPanel()" class="text-gray-600 hover:bg-gray-100 group flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-colors">
+                                    <i class="fas fa-crown mr-3 text-warning"></i>
+                                    Super Admin Panel
+                                </a>
+                                <a href="#" onclick="logout()" class="text-danger hover:bg-red-50 group flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-colors">
+                                    <i class="fas fa-sign-out-alt mr-3"></i>
+                                    Sign Out
+                                </a>
+                            </div>
+                        </div>
+                    </nav>
+                </aside>
+
+                <!-- Main Content Area -->
+                <main class="flex-1 overflow-y-auto">
+                    <!-- Header -->
+                    <header class="bg-white shadow-sm border-b border-gray-200 px-6 py-4">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h1 class="text-2xl font-semibold text-gray-900" data-bind="pageTitle">Dashboard Overview</h1>
+                                <p class="text-gray-600" data-bind="pageSubtitle">Welcome back, <span data-bind="user.name" data-mock="true">John Doe</span></p>
+                            </div>
+                            <div class="flex items-center space-x-4">
+                                <button class="relative p-2 text-gray-600 hover:text-primary transition-colors">
+                                    <i class="fas fa-bell"></i>
+                                    <span class="absolute top-0 right-0 w-2 h-2 bg-danger rounded-full"></span>
+                                </button>
+                                <div class="flex items-center">
+                                    <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=32&h=32" alt="User Avatar" class="w-8 h-8 rounded-full" data-mock="true">
+                                    <span class="ml-2 text-sm font-medium text-gray-700" data-bind="user.name" data-mock="true">John Doe</span>
+                                </div>
+                            </div>
+                        </div>
+                    </header>
+
+                    <!-- Dashboard Content -->
+                    <div id="dashboardContent" class="p-6">
+                        <!-- Stats Cards -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                            <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-200">
+                                <div class="flex items-center">
+                                    <div class="p-3 bg-primary/10 rounded-lg">
+                                        <i class="fas fa-file-excel text-primary text-xl"></i>
+                                    </div>
+                                    <div class="ml-4">
+                                        <p class="text-sm text-gray-600">Total Files</p>
+                                        <p class="text-2xl font-semibold text-gray-900" data-bind="stats.totalFiles" data-mock="true">24</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-200">
+                                <div class="flex items-center">
+                                    <div class="p-3 bg-accent/10 rounded-lg">
+                                        <i class="fas fa-check-circle text-accent text-xl"></i>
+                                    </div>
+                                    <div class="ml-4">
+                                        <p class="text-sm text-gray-600">Approved</p>
+                                        <p class="text-2xl font-semibold text-gray-900" data-bind="stats.approvedFiles" data-mock="true">18</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-200">
+                                <div class="flex items-center">
+                                    <div class="p-3 bg-warning/10 rounded-lg">
+                                        <i class="fas fa-clock text-warning text-xl"></i>
+                                    </div>
+                                    <div class="ml-4">
+                                        <p class="text-sm text-gray-600">Pending</p>
+                                        <p class="text-2xl font-semibold text-gray-900" data-bind="stats.pendingFiles" data-mock="true">6</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-200">
+                                <div class="flex items-center">
+                                    <div class="p-3 bg-secondary/10 rounded-lg">
+                                        <i class="fas fa-chart-line text-secondary text-xl"></i>
+                                    </div>
+                                    <div class="ml-4">
+                                        <p class="text-sm text-gray-600">Charts Created</p>
+                                        <p class="text-2xl font-semibold text-gray-900" data-bind="stats.chartsCreated" data-mock="true">42</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Recent Activity and Quick Actions -->
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                            <!-- Recent Files -->
+                            <div class="bg-white rounded-xl shadow-sm border border-gray-200">
+                                <div class="p-6 border-b border-gray-200">
+                                    <h3 class="text-lg font-semibold text-gray-900">Recent Files</h3>
+                                </div>
+                                <div class="p-6">
+                                    <!-- @MAP: recentFiles.map(file => ( -->
+                                    <div class="space-y-4">
+                                        <div class="flex items-center justify-between p-3 hover:bg-gray-50 rounded-lg transition-colors">
+                                            <div class="flex items-center">
+                                                <div class="w-10 h-10 bg-accent/10 rounded-lg flex items-center justify-center">
+                                                    <i class="fas fa-file-excel text-accent"></i>
+                                                </div>
+                                                <div class="ml-3">
+                                                    <p class="text-sm font-medium text-gray-900" data-mock="true">Sales_Report_Q4.xlsx</p>
+                                                    <p class="text-xs text-gray-500" data-mock="true">Uploaded 2 hours ago</p>
+                                                </div>
+                                            </div>
+                                            <span class="px-2 py-1 bg-accent/10 text-accent text-xs rounded-full font-medium">Approved</span>
+                                        </div>
+                                        <div class="flex items-center justify-between p-3 hover:bg-gray-50 rounded-lg transition-colors">
+                                            <div class="flex items-center">
+                                                <div class="w-10 h-10 bg-warning/10 rounded-lg flex items-center justify-center">
+                                                    <i class="fas fa-file-excel text-warning"></i>
+                                                </div>
+                                                <div class="ml-3">
+                                                    <p class="text-sm font-medium text-gray-900" data-mock="true">Customer_Data.xlsx</p>
+                                                    <p class="text-xs text-gray-500" data-mock="true">Uploaded 5 hours ago</p>
+                                                </div>
+                                            </div>
+                                            <span class="px-2 py-1 bg-warning/10 text-warning text-xs rounded-full font-medium">Pending</span>
+                                        </div>
+                                        <div class="flex items-center justify-between p-3 hover:bg-gray-50 rounded-lg transition-colors">
+                                            <div class="flex items-center">
+                                                <div class="w-10 h-10 bg-accent/10 rounded-lg flex items-center justify-center">
+                                                    <i class="fas fa-file-excel text-accent"></i>
+                                                </div>
+                                                <div class="ml-3">
+                                                    <p class="text-sm font-medium text-gray-900" data-mock="true">Inventory_Analysis.xlsx</p>
+                                                    <p class="text-xs text-gray-500" data-mock="true">Uploaded yesterday</p>
+                                                </div>
+                                            </div>
+                                            <span class="px-2 py-1 bg-accent/10 text-accent text-xs rounded-full font-medium">Approved</span>
+                                        </div>
+                                    </div>
+                                    <!-- @END_MAP )) -->
+                                </div>
+                            </div>
+
+                            <!-- Quick Actions -->
+                            <div class="bg-white rounded-xl shadow-sm border border-gray-200">
+                                <div class="p-6 border-b border-gray-200">
+                                    <h3 class="text-lg font-semibold text-gray-900">Quick Actions</h3>
+                                </div>
+                                <div class="p-6">
+                                    <div class="space-y-4">
+                                        <button onclick="showFileUpload()" class="w-full flex items-center p-4 bg-primary hover:bg-blue-700 text-white rounded-lg transition-all duration-200 transform hover:scale-105">
+                                            <i class="fas fa-upload text-xl mr-3"></i>
+                                            <div class="text-left">
+                                                <p class="font-medium">Upload New File</p>
+                                                <p class="text-sm opacity-90">Upload Excel files for analysis</p>
+                                            </div>
+                                        </button>
+                                        <button onclick="showAnalytics()" class="w-full flex items-center p-4 bg-secondary hover:bg-indigo-600 text-white rounded-lg transition-all duration-200 transform hover:scale-105">
+                                            <i class="fas fa-chart-bar text-xl mr-3"></i>
+                                            <div class="text-left">
+                                                <p class="font-medium">Create Charts</p>
+                                                <p class="text-sm opacity-90">Generate interactive visualizations</p>
+                                            </div>
+                                        </button>
+                                        <button onclick="showHistory()" class="w-full flex items-center p-4 bg-gray-600 hover:bg-gray-700 text-white rounded-lg transition-all duration-200 transform hover:scale-105">
+                                            <i class="fas fa-history text-xl mr-3"></i>
+                                            <div class="text-left">
+                                                <p class="font-medium">View History</p>
+                                                <p class="text-sm opacity-90">Access your upload history</p>
+                                            </div>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- FILE UPLOAD INTERFACE -->
+                    <div id="fileUploadContent" class="hidden p-6">
+                        <div class="max-w-4xl mx-auto">
+                            <!-- Upload Header -->
+                            <div class="mb-8">
+                                <h2 class="text-2xl font-semibold text-gray-900 mb-2">Upload Excel Files</h2>
+                                <p class="text-gray-600">Upload your Excel files (.xlsx, .xls) for data analysis and visualization</p>
+                            </div>
+
+                            <!-- Upload Zone -->
+                            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-8 mb-6">
+                                <div class="border-2 border-dashed border-gray-300 rounded-xl p-12 text-center hover:border-primary hover:bg-primary/5 transition-all duration-200">
+                                    <div class="mb-4">
+                                        <i class="fas fa-cloud-upload-alt text-5xl text-gray-400"></i>
+                                    </div>
+                                    <h3 class="text-xl font-medium text-gray-900 mb-2">Drag and drop your files here</h3>
+                                    <p class="text-gray-500 mb-4">or click to browse from your computer</p>
+                                    <button class="bg-primary hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-medium transition-colors" data-implementation="Should open file picker">
+                                        Choose Files
+                                    </button>
+                                    <p class="text-xs text-gray-400 mt-4">Supported formats: .xlsx, .xls (Max size: 50MB)</p>
+                                </div>
+                            </div>
+
+                            <!-- Upload Progress (Hidden by default) -->
+                            <div id="uploadProgress" class="hidden bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-6">
+                                <div class="flex items-center mb-2">
+                                    <i class="fas fa-file-excel text-accent mr-3"></i>
+                                    <span class="font-medium text-gray-900" data-mock="true">Sales_Data_2024.xlsx</span>
+                                    <span class="ml-auto text-sm text-gray-500" data-mock="true">2.4 MB</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-2 mb-2">
+                                    <div class="bg-accent h-2 rounded-full transition-all duration-300" style="width: 75%"></div>
+                                </div>
+                                <div class="flex justify-between text-xs text-gray-500">
+                                    <span>Uploading...</span>
+                                    <span>75%</span>
+                                </div>
+                            </div>
+
+                            <!-- Recent Uploads -->
+                            <div class="bg-white rounded-xl shadow-sm border border-gray-200">
+                                <div class="p-6 border-b border-gray-200">
+                                    <h3 class="text-lg font-semibold text-gray-900">Recent Uploads</h3>
+                                </div>
+                                <div class="divide-y divide-gray-200">
+                                    <!-- @MAP: uploads.map(upload => ( -->
+                                    <div class="p-6 hover:bg-gray-50 transition-colors">
+                                        <div class="flex items-center justify-between">
+                                            <div class="flex items-center">
+                                                <div class="w-12 h-12 bg-accent/10 rounded-lg flex items-center justify-center">
+                                                    <i class="fas fa-file-excel text-accent text-xl"></i>
+                                                </div>
+                                                <div class="ml-4">
+                                                    <h4 class="text-sm font-medium text-gray-900" data-mock="true">Q4_Financial_Report.xlsx</h4>
+                                                    <p class="text-sm text-gray-500" data-mock="true">Uploaded on Dec 15, 2024 • 3.2 MB</p>
+                                                </div>
+                                            </div>
+                                            <div class="flex items-center space-x-3">
+                                                <span class="px-3 py-1 bg-accent/10 text-accent text-sm rounded-full font-medium">Approved</span>
+                                                <button class="text-primary hover:text-blue-700 transition-colors" data-implementation="Should open file preview">
+                                                    <i class="fas fa-eye"></i>
+                                                </button>
+                                                <button class="text-secondary hover:text-indigo-600 transition-colors" onclick="showAnalytics()">
+                                                    <i class="fas fa-chart-bar"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="p-6 hover:bg-gray-50 transition-colors">
+                                        <div class="flex items-center justify-between">
+                                            <div class="flex items-center">
+                                                <div class="w-12 h-12 bg-warning/10 rounded-lg flex items-center justify-center">
+                                                    <i class="fas fa-file-excel text-warning text-xl"></i>
+                                                </div>
+                                                <div class="ml-4">
+                                                    <h4 class="text-sm font-medium text-gray-900" data-mock="true">Customer_Survey_Data.xlsx</h4>
+                                                    <p class="text-sm text-gray-500" data-mock="true">Uploaded on Dec 14, 2024 • 1.8 MB</p>
+                                                </div>
+                                            </div>
+                                            <div class="flex items-center space-x-3">
+                                                <span class="px-3 py-1 bg-warning/10 text-warning text-sm rounded-full font-medium">Pending Review</span>
+                                                <button class="text-primary hover:text-blue-700 transition-colors" data-implementation="Should open file preview">
+                                                    <i class="fas fa-eye"></i>
+                                                </button>
+                                                <button class="text-gray-400 cursor-not-allowed" disabled>
+                                                    <i class="fas fa-chart-bar"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <!-- @END_MAP )) -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ANALYTICS INTERFACE -->
+                    <div id="analyticsContent" class="hidden p-6">
+                        <div class="max-w-7xl mx-auto">
+                            <!-- Analytics Header -->
+                            <div class="mb-8">
+                                <h2 class="text-2xl font-semibold text-gray-900 mb-2">Data Analytics & Visualization</h2>
+                                <p class="text-gray-600">Create interactive charts and analyze your data with our powerful visualization tools</p>
+                            </div>
+
+                            <!-- File Selection and Controls -->
+                            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-6">
+                                <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+                                    <!-- File Selection -->
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Select File</label>
+                                        <select class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent" data-implementation="Should populate with approved files">
+                                            <option data-mock="true">Q4_Financial_Report.xlsx</option>
+                                            <option data-mock="true">Inventory_Analysis.xlsx</option>
+                                            <option data-mock="true">Sales_Report_Q4.xlsx</option>
+                                        </select>
+                                    </div>
+
+                                    <!-- Chart Type Selection -->
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Chart Type</label>
+                                        <select class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
+                                            <option>Bar Chart</option>
+                                            <option>Line Chart</option>
+                                            <option>Pie Chart</option>
+                                            <option>Scatter Plot</option>
+                                            <option>Column Chart</option>
+                                            <option>3D Bar Chart</option>
+                                        </select>
+                                    </div>
+
+                                    <!-- X-Axis Selection -->
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">X-Axis</label>
+                                        <select class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent" data-implementation="Should populate with column headers from selected file">
+                                            <option data-mock="true">Month</option>
+                                            <option data-mock="true">Category</option>
+                                            <option data-mock="true">Region</option>
+                                            <option data-mock="true">Product</option>
+                                        </select>
+                                    </div>
+
+                                    <!-- Y-Axis Selection -->
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Y-Axis</label>
+                                        <select class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent" data-implementation="Should populate with numeric column headers">
+                                            <option data-mock="true">Revenue</option>
+                                            <option data-mock="true">Sales</option>
+                                            <option data-mock="true">Profit</option>
+                                            <option data-mock="true">Quantity</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="flex justify-between items-center mt-6">
+                                    <div class="flex space-x-3">
+                                        <button class="bg-primary hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-medium transition-colors" data-implementation="Should generate chart with selected parameters">
+                                            Generate Chart
+                                        </button>
+                                        <button class="bg-gray-600 hover:bg-gray-700 text-white px-6 py-2 rounded-lg font-medium transition-colors" data-implementation="Should clear all selections">
+                                            Reset
+                                        </button>
+                                    </div>
+                                    <div class="flex space-x-2">
+                                        <button class="bg-accent hover:bg-emerald-600 text-white px-4 py-2 rounded-lg font-medium transition-colors" data-implementation="Should export chart as PNG">
+                                            <i class="fas fa-download mr-2"></i>PNG
+                                        </button>
+                                        <button class="bg-danger hover:bg-red-600 text-white px-4 py-2 rounded-lg font-medium transition-colors" data-implementation="Should export chart as PDF">
+                                            <i class="fas fa-download mr-2"></i>PDF
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Chart Display Area -->
+                            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-6">
+                                <div class="mb-4 flex justify-between items-center">
+                                    <h3 class="text-lg font-semibold text-gray-900">Revenue by Month - Q4 2024</h3>
+                                    <div class="flex items-center space-x-2">
+                                        <button class="text-gray-400 hover:text-gray-600 transition-colors">
+                                            <i class="fas fa-expand"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <!-- Chart Container -->
+                                <div class="h-96 bg-gray-50 rounded-lg flex items-center justify-center border-2 border-dashed border-gray-300" data-implementation="Should render interactive chart using Chart.js or similar library">
+                                    <div class="text-center">
+                                        <i class="fas fa-chart-bar text-6xl text-gray-400 mb-4"></i>
+                                        <p class="text-gray-500 font-medium">Interactive Chart Will Appear Here</p>
+                                        <p class="text-sm text-gray-400 mt-2">Select your data parameters and click "Generate Chart"</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Chart History -->
+                            <div class="bg-white rounded-xl shadow-sm border border-gray-200">
+                                <div class="p-6 border-b border-gray-200">
+                                    <h3 class="text-lg font-semibold text-gray-900">Recent Charts</h3>
+                                </div>
+                                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 p-6">
+                                    <!-- @MAP: recentCharts.map(chart => ( -->
+                                    <div class="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow">
+                                        <div class="h-32 bg-gradient-to-r from-primary to-secondary rounded-lg mb-3 flex items-center justify-center">
+                                            <i class="fas fa-chart-line text-white text-2xl"></i>
+                                        </div>
+                                        <h4 class="font-medium text-gray-900 mb-1" data-mock="true">Sales Performance</h4>
+                                        <p class="text-sm text-gray-500 mb-3" data-mock="true">Bar Chart • Created Dec 15</p>
+                                        <div class="flex space-x-2">
+                                            <button class="flex-1 bg-primary hover:bg-blue-700 text-white text-xs px-3 py-2 rounded-md transition-colors">View</button>
+                                            <button class="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-700 text-xs px-3 py-2 rounded-md transition-colors">Download</button>
+                                        </div>
+                                    </div>
+                                    <div class="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow">
+                                        <div class="h-32 bg-gradient-to-r from-accent to-emerald-400 rounded-lg mb-3 flex items-center justify-center">
+                                            <i class="fas fa-chart-pie text-white text-2xl"></i>
+                                        </div>
+                                        <h4 class="font-medium text-gray-900 mb-1" data-mock="true">Market Share Analysis</h4>
+                                        <p class="text-sm text-gray-500 mb-3" data-mock="true">Pie Chart • Created Dec 14</p>
+                                        <div class="flex space-x-2">
+                                            <button class="flex-1 bg-primary hover:bg-blue-700 text-white text-xs px-3 py-2 rounded-md transition-colors">View</button>
+                                            <button class="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-700 text-xs px-3 py-2 rounded-md transition-colors">Download</button>
+                                        </div>
+                                    </div>
+                                    <div class="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow">
+                                        <div class="h-32 bg-gradient-to-r from-secondary to-purple-500 rounded-lg mb-3 flex items-center justify-center">
+                                            <i class="fas fa-chart-area text-white text-2xl"></i>
+                                        </div>
+                                        <h4 class="font-medium text-gray-900 mb-1" data-mock="true">Trend Analysis</h4>
+                                        <p class="text-sm text-gray-500 mb-3" data-mock="true">Line Chart • Created Dec 13</p>
+                                        <div class="flex space-x-2">
+                                            <button class="flex-1 bg-primary hover:bg-blue-700 text-white text-xs px-3 py-2 rounded-md transition-colors">View</button>
+                                            <button class="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-700 text-xs px-3 py-2 rounded-md transition-colors">Download</button>
+                                        </div>
+                                    </div>
+                                    <!-- @END_MAP )) -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SUPER ADMIN PANEL -->
+                    <div id="superAdminContent" class="hidden p-6">
+                        <div class="max-w-7xl mx-auto">
+                            <!-- Super Admin Header -->
+                            <div class="mb-8">
+                                <div class="flex items-center mb-4">
+                                    <i class="fas fa-crown text-warning text-2xl mr-3"></i>
+                                    <h2 class="text-2xl font-semibold text-gray-900">Super Admin Panel</h2>
+                                </div>
+                                <p class="text-gray-600">Complete system control and administrative oversight</p>
+                            </div>
+
+                            <!-- Admin Stats -->
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                                <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-200">
+                                    <div class="flex items-center">
+                                        <div class="p-3 bg-primary/10 rounded-lg">
+                                            <i class="fas fa-users text-primary text-xl"></i>
+                                        </div>
+                                        <div class="ml-4">
+                                            <p class="text-sm text-gray-600">Total Users</p>
+                                            <p class="text-2xl font-semibold text-gray-900" data-mock="true">156</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-200">
+                                    <div class="flex items-center">
+                                        <div class="p-3 bg-warning/10 rounded-lg">
+                                            <i class="fas fa-clock text-warning text-xl"></i>
+                                        </div>
+                                        <div class="ml-4">
+                                            <p class="text-sm text-gray-600">Pending Approvals</p>
+                                            <p class="text-2xl font-semibold text-gray-900" data-mock="true">23</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-200">
+                                    <div class="flex items-center">
+                                        <div class="p-3 bg-accent/10 rounded-lg">
+                                            <i class="fas fa-file-excel text-accent text-xl"></i>
+                                        </div>
+                                        <div class="ml-4">
+                                            <p class="text-sm text-gray-600">Total Files</p>
+                                            <p class="text-2xl font-semibold text-gray-900" data-mock="true">847</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-200">
+                                    <div class="flex items-center">
+                                        <div class="p-3 bg-secondary/10 rounded-lg">
+                                            <i class="fas fa-user-shield text-secondary text-xl"></i>
+                                        </div>
+                                        <div class="ml-4">
+                                            <p class="text-sm text-gray-600">Admin Users</p>
+                                            <p class="text-2xl font-semibold text-gray-900" data-mock="true">12</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Tabs Navigation -->
+                            <div class="bg-white rounded-xl shadow-sm border border-gray-200 mb-6">
+                                <div class="border-b border-gray-200">
+                                    <nav class="flex space-x-8 px-6" aria-label="Tabs">
+                                        <button class="border-b-2 border-primary text-primary py-4 px-1 text-sm font-medium" onclick="showAdminTab('approvals')">
+                                            File Approvals
+                                        </button>
+                                        <button class="border-b-2 border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 py-4 px-1 text-sm font-medium transition-colors" onclick="showAdminTab('users')">
+                                            User Management
+                                        </button>
+                                        <button class="border-b-2 border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 py-4 px-1 text-sm font-medium transition-colors" onclick="showAdminTab('system')">
+                                            System Settings
+                                        </button>
+                                    </nav>
+                                </div>
+
+                                <!-- File Approvals Tab -->
+                                <div id="approvalsTab" class="p-6">
+                                    <div class="mb-6 flex justify-between items-center">
+                                        <h3 class="text-lg font-semibold text-gray-900">Pending File Approvals</h3>
+                                        <div class="flex space-x-3">
+                                            <button class="bg-accent hover:bg-emerald-600 text-white px-4 py-2 rounded-lg font-medium transition-colors" data-implementation="Should approve all pending files">
+                                                <i class="fas fa-check-double mr-2"></i>Approve All
+                                            </button>
+                                            <button class="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-lg font-medium transition-colors" data-implementation="Should refresh approval list">
+                                                <i class="fas fa-sync-alt mr-2"></i>Refresh
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div class="space-y-4">
+                                        <!-- @MAP: pendingApprovals.map(file => ( -->
+                                        <div class="border border-gray-200 rounded-lg p-6 hover:shadow-md transition-shadow">
+                                            <div class="flex items-center justify-between">
+                                                <div class="flex items-center">
+                                                    <div class="w-12 h-12 bg-warning/10 rounded-lg flex items-center justify-center">
+                                                        <i class="fas fa-file-excel text-warning text-xl"></i>
+                                                    </div>
+                                                    <div class="ml-4">
+                                                        <h4 class="text-lg font-medium text-gray-900" data-mock="true">Customer_Analytics_2024.xlsx</h4>
+                                                        <div class="flex items-center mt-1 text-sm text-gray-500">
+                                                            <span data-mock="true">Uploaded by John Smith</span>
+                                                            <span class="mx-2">•</span>
+                                                            <span data-mock="true">2 hours ago</span>
+                                                            <span class="mx-2">•</span>
+                                                            <span data-mock="true">3.4 MB</span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="flex items-center space-x-3">
+                                                    <button class="bg-primary hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium transition-colors" data-implementation="Should open file preview modal">
+                                                        <i class="fas fa-eye mr-2"></i>Preview
+                                                    </button>
+                                                    <button class="bg-accent hover:bg-emerald-600 text-white px-4 py-2 rounded-lg font-medium transition-colors" data-implementation="Should approve this file">
+                                                        <i class="fas fa-check mr-2"></i>Approve
+                                                    </button>
+                                                    <button class="bg-danger hover:bg-red-600 text-white px-4 py-2 rounded-lg font-medium transition-colors" data-implementation="Should reject this file">
+                                                        <i class="fas fa-times mr-2"></i>Reject
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="border border-gray-200 rounded-lg p-6 hover:shadow-md transition-shadow">
+                                            <div class="flex items-center justify-between">
+                                                <div class="flex items-center">
+                                                    <div class="w-12 h-12 bg-warning/10 rounded-lg flex items-center justify-center">
+                                                        <i class="fas fa-file-excel text-warning text-xl"></i>
+                                                    </div>
+                                                    <div class="ml-4">
+                                                        <h4 class="text-lg font-medium text-gray-900" data-mock="true">Q4_Sales_Performance.xlsx</h4>
+                                                        <div class="flex items-center mt-1 text-sm text-gray-500">
+                                                            <span data-mock="true">Uploaded by Sarah Johnson</span>
+                                                            <span class="mx-2">•</span>
+                                                            <span data-mock="true">4 hours ago</span>
+                                                            <span class="mx-2">•</span>
+                                                            <span data-mock="true">1.8 MB</span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="flex items-center space-x-3">
+                                                    <button class="bg-primary hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium transition-colors" data-implementation="Should open file preview modal">
+                                                        <i class="fas fa-eye mr-2"></i>Preview
+                                                    </button>
+                                                    <button class="bg-accent hover:bg-emerald-600 text-white px-4 py-2 rounded-lg font-medium transition-colors" data-implementation="Should approve this file">
+                                                        <i class="fas fa-check mr-2"></i>Approve
+                                                    </button>
+                                                    <button class="bg-danger hover:bg-red-600 text-white px-4 py-2 rounded-lg font-medium transition-colors" data-implementation="Should reject this file">
+                                                        <i class="fas fa-times mr-2"></i>Reject
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <!-- @END_MAP )) -->
+                                    </div>
+                                </div>
+
+                                <!-- User Management Tab -->
+                                <div id="usersTab" class="hidden p-6">
+                                    <div class="mb-6 flex justify-between items-center">
+                                        <h3 class="text-lg font-semibold text-gray-900">User Management</h3>
+                                        <button class="bg-primary hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium transition-colors" data-implementation="Should open create user modal">
+                                            <i class="fas fa-plus mr-2"></i>Add New User
+                                        </button>
+                                    </div>
+
+                                    <div class="bg-gray-50 rounded-lg p-4 mb-6">
+                                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                            <div>
+                                                <label class="block text-sm font-medium text-gray-700 mb-2">Search Users</label>
+                                                <input type="text" placeholder="Search by name or email..." class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
+                                            </div>
+                                            <div>
+                                                <label class="block text-sm font-medium text-gray-700 mb-2">Filter by Role</label>
+                                                <select class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
+                                                    <option>All Roles</option>
+                                                    <option>Users</option>
+                                                    <option>Admins</option>
+                                                    <option>Super Admins</option>
+                                                </select>
+                                            </div>
+                                            <div>
+                                                <label class="block text-sm font-medium text-gray-700 mb-2">Status</label>
+                                                <select class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
+                                                    <option>All Status</option>
+                                                    <option>Active</option>
+                                                    <option>Inactive</option>
+                                                    <option>Pending</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="bg-white rounded-lg border border-gray-200 overflow-hidden">
+                                        <table class="min-w-full divide-y divide-gray-200">
+                                            <thead class="bg-gray-50">
+                                                <tr>
+                                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">User</th>
+                                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Role</th>
+                                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Last Active</th>
+                                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody class="bg-white divide-y divide-gray-200">
+                                                <!-- @MAP: users.map(user => ( -->
+                                                <tr class="hover:bg-gray-50">
+                                                    <td class="px-6 py-4 whitespace-nowrap">
+                                                        <div class="flex items-center">
+                                                            <div class="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center">
+                                                                <span class="text-primary font-medium text-sm" data-mock="true">JS</span>
+                                                            </div>
+                                                            <div class="ml-4">
+                                                                <div class="text-sm font-medium text-gray-900" data-mock="true">John Smith</div>
+                                                                <div class="text-sm text-gray-500" data-mock="true">john.smith@example.com</div>
+                                                            </div>
+                                                        </div>
+                                                    </td>
+                                                    <td class="px-6 py-4 whitespace-nowrap">
+                                                        <span class="px-2 py-1 bg-blue-100 text-blue-800 text-xs font-medium rounded-full" data-mock="true">User</span>
+                                                    </td>
+                                                    <td class="px-6 py-4 whitespace-nowrap">
+                                                        <span class="px-2 py-1 bg-green-100 text-green-800 text-xs font-medium rounded-full" data-mock="true">Active</span>
+                                                    </td>
+                                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500" data-mock="true">2 hours ago</td>
+                                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-2">
+                                                        <button class="text-primary hover:text-blue-700 transition-colors" data-implementation="Should open edit user modal">Edit</button>
+                                                        <button class="text-danger hover:text-red-700 transition-colors" data-implementation="Should deactivate user">Deactivate</button>
+                                                    </td>
+                                                </tr>
+                                                <tr class="hover:bg-gray-50">
+                                                    <td class="px-6 py-4 whitespace-nowrap">
+                                                        <div class="flex items-center">
+                                                            <div class="w-10 h-10 bg-secondary/10 rounded-full flex items-center justify-center">
+                                                                <span class="text-secondary font-medium text-sm" data-mock="true">SJ</span>
+                                                            </div>
+                                                            <div class="ml-4">
+                                                                <div class="text-sm font-medium text-gray-900" data-mock="true">Sarah Johnson</div>
+                                                                <div class="text-sm text-gray-500" data-mock="true">sarah.johnson@example.com</div>
+                                                            </div>
+                                                        </div>
+                                                    </td>
+                                                    <td class="px-6 py-4 whitespace-nowrap">
+                                                        <span class="px-2 py-1 bg-purple-100 text-purple-800 text-xs font-medium rounded-full" data-mock="true">Admin</span>
+                                                    </td>
+                                                    <td class="px-6 py-4 whitespace-nowrap">
+                                                        <span class="px-2 py-1 bg-green-100 text-green-800 text-xs font-medium rounded-full" data-mock="true">Active</span>
+                                                    </td>
+                                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500" data-mock="true">1 day ago</td>
+                                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-2">
+                                                        <button class="text-primary hover:text-blue-700 transition-colors" data-implementation="Should open edit user modal">Edit</button>
+                                                        <button class="text-danger hover:text-red-700 transition-colors" data-implementation="Should deactivate user">Deactivate</button>
+                                                    </td>
+                                                </tr>
+                                                <!-- @END_MAP )) -->
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+
+                                <!-- System Settings Tab -->
+                                <div id="systemTab" class="hidden p-6">
+                                    <h3 class="text-lg font-semibold text-gray-900 mb-6">System Configuration</h3>
+                                    
+                                    <div class="space-y-8">
+                                        <!-- File Upload Settings -->
+                                        <div class="bg-gray-50 rounded-lg p-6">
+                                            <h4 class="text-lg font-medium text-gray-900 mb-4">File Upload Settings</h4>
+                                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                                <div>
+                                                    <label class="block text-sm font-medium text-gray-700 mb-2">Maximum File Size (MB)</label>
+                                                    <input type="number" value="50" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent" data-mock="true">
+                                                </div>
+                                                <div>
+                                                    <label class="block text-sm font-medium text-gray-700 mb-2">Allowed File Types</label>
+                                                    <input type="text" value=".xlsx, .xls" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent" data-mock="true">
+                                                </div>
+                                                <div>
+                                                    <label class="block text-sm font-medium text-gray-700 mb-2">Auto-Approval Threshold (MB)</label>
+                                                    <input type="number" value="5" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent" data-mock="true">
+                                                </div>
+                                                <div>
+                                                    <label class="block text-sm font-medium text-gray-700 mb-2">Storage Location</label>
+                                                    <select class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
+                                                        <option>MongoDB GridFS</option>
+                                                        <option>AWS S3</option>
+                                                        <option>Local Storage</option>
+                                                    </select>
+                                                </div>
+                                            </div>
+                                            <div class="mt-4">
+                                                <button class="bg-primary hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-medium transition-colors" data-implementation="Should update file upload settings">
+                                                    Save Settings
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                        <!-- Security Settings -->
+                                        <div class="bg-gray-50 rounded-lg p-6">
+                                            <h4 class="text-lg font-medium text-gray-900 mb-4">Security & Authentication</h4>
+                                            <div class="space-y-4">
+                                                <div class="flex items-center justify-between">
+                                                    <div>
+                                                        <p class="font-medium text-gray-900">Require Email Verification</p>
+                                                        <p class="text-sm text-gray-500">New users must verify email before access</p>
+                                                    </div>
+                                                    <label class="relative inline-flex items-center cursor-pointer">
+                                                        <input type="checkbox" checked class="sr-only peer">
+                                                        <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary/20 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+                                                    </label>
+                                                </div>
+                                                <div class="flex items-center justify-between">
+                                                    <div>
+                                                        <p class="font-medium text-gray-900">Two-Factor Authentication</p>
+                                                        <p class="text-sm text-gray-500">Enable 2FA for admin accounts</p>
+                                                    </div>
+                                                    <label class="relative inline-flex items-center cursor-pointer">
+                                                        <input type="checkbox" class="sr-only peer">
+                                                        <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary/20 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+                                                    </label>
+                                                </div>
+                                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                                    <div>
+                                                        <label class="block text-sm font-medium text-gray-700 mb-2">Session Timeout (minutes)</label>
+                                                        <input type="number" value="60" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent" data-mock="true">
+                                                    </div>
+                                                    <div>
+                                                        <label class="block text-sm font-medium text-gray-700 mb-2">Max Login Attempts</label>
+                                                        <input type="number" value="5" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent" data-mock="true">
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="mt-4">
+                                                <button class="bg-primary hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-medium transition-colors" data-implementation="Should update security settings">
+                                                    Save Settings
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </main>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: UserDashboard -->
+
+    </div>
+
+    <script>
+        // TODO: Implement business logic, API calls, and state management
+        // TODO: Connect to MongoDB for authentication and data storage
+        // TODO: Implement Excel file parsing with xlsx/SheetJS
+        // TODO: Integrate Chart.js or similar for interactive visualizations
+        
+        (function() {
+            // Application state management
+            let currentView = 'login';
+            let currentUser = null;
+            
+            // Navigation functions
+            window.showDashboard = function() {
+                document.getElementById('loginPage').classList.add('hidden');
+                document.getElementById('dashboard').classList.remove('hidden');
+                showDashboardContent();
+                currentView = 'dashboard';
+            };
+            
+            window.showFileUpload = function() {
+                hideAllContent();
+                document.getElementById('fileUploadContent').classList.remove('hidden');
+                updatePageHeader('File Upload', 'Upload and manage your Excel files');
+            };
+            
+            window.showAnalytics = function() {
+                hideAllContent();
+                document.getElementById('analyticsContent').classList.remove('hidden');
+                updatePageHeader('Analytics', 'Create charts and analyze your data');
+            };
+            
+            window.showHistory = function() {
+                hideAllContent();
+                showDashboardContent(); // For now, show dashboard
+                updatePageHeader('Upload History', 'View your file upload history');
+            };
+            
+            window.showProfile = function() {
+                hideAllContent();
+                showDashboardContent(); // For now, show dashboard
+                updatePageHeader('Profile Settings', 'Manage your account settings');
+            };
+            
+            window.showSuperAdminPanel = function() {
+                hideAllContent();
+                document.getElementById('superAdminContent').classList.remove('hidden');
+                updatePageHeader('Super Admin Panel', 'Complete system administration');
+            };
+            
+            window.showDashboardContent = function() {
+                hideAllContent();
+                document.getElementById('dashboardContent').classList.remove('hidden');
+                updatePageHeader('Dashboard Overview', 'Welcome back to your analytics dashboard');
+            };
+            
+            window.logout = function() {
+                document.getElementById('dashboard').classList.add('hidden');
+                document.getElementById('loginPage').classList.remove('hidden');
+                currentView = 'login';
+                currentUser = null;
+            };
+            
+            // Admin panel tab switching
+            window.showAdminTab = function(tabName) {
+                // Hide all tabs
+                document.getElementById('approvalsTab').classList.add('hidden');
+                document.getElementById('usersTab').classList.add('hidden');
+                document.getElementById('systemTab').classList.add('hidden');
+                
+                // Show selected tab
+                document.getElementById(tabName + 'Tab').classList.remove('hidden');
+                
+                // Update tab styling
+                const tabs = document.querySelectorAll('[onclick^="showAdminTab"]');
+                tabs.forEach(tab => {
+                    tab.className = 'border-b-2 border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 py-4 px-1 text-sm font-medium transition-colors';
+                });
+                
+                event.target.className = 'border-b-2 border-primary text-primary py-4 px-1 text-sm font-medium';
+            };
+            
+            // Helper functions
+            function hideAllContent() {
+                document.getElementById('dashboardContent').classList.add('hidden');
+                document.getElementById('fileUploadContent').classList.add('hidden');
+                document.getElementById('analyticsContent').classList.add('hidden');
+                document.getElementById('superAdminContent').classList.add('hidden');
+            }
+            
+            function updatePageHeader(title, subtitle) {
+                const titleElement = document.querySelector('[data-bind="pageTitle"]');
+                const subtitleElement = document.querySelector('[data-bind="pageSubtitle"]');
+                
+                if (titleElement) titleElement.textContent = title;
+                if (subtitleElement) subtitleElement.innerHTML = subtitle;
+            }
+            
+            // Role-based login simulation
+            document.addEventListener('DOMContentLoaded', function() {
+                const roleButtons = document.querySelectorAll('[data-role]');
+                
+                roleButtons.forEach(button => {
+                    button.addEventListener('click', function() {
+                        // Reset all buttons
+                        roleButtons.forEach(btn => {
+                            btn.className = 'flex-1 py-2 px-4 rounded-md text-gray-600 text-sm font-medium hover:bg-gray-200 transition-all duration-200';
+                        });
+                        
+                        // Activate selected button
+                        this.className = 'flex-1 py-2 px-4 rounded-md bg-primary text-white text-sm font-medium transition-all duration-200';
+                    });
+                });
+            });
+            
+        })();
+    </script>
+</body>
+</html>
